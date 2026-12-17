@@ -4,18 +4,26 @@ Use [Tokedy™](https://tokedy.ai) for private LLM inference from Python or the 
 
 ## Install
 
-Use Python 3.9 or newer. [Request access for your company](https://tokedy.ai/#request), then [create an API key](https://tokedy.ai/app/keys) once approved. Save the key securely when it's shown. Set `TOKEDY_API_KEY` in your environment or enter it at a hidden Bash prompt for this session.
+Install the SDK with Python 3.9 or newer.
 
 ```bash
 python -m pip install tokedy
-read -r -s -p "Tokedy API key: " TOKEDY_API_KEY
+```
+
+[Request access for your company](https://tokedy.ai/#request), then [create an API key](https://tokedy.ai/app/keys) once approved. Save the key securely when it's shown.
+
+If you haven't already set `TOKEDY_API_KEY`, run these commands in Bash or zsh. The prompt hides your key as you type and sets it for the current terminal session.
+
+```bash
+printf 'Tokedy API key: '
+read -r -s TOKEDY_API_KEY
 echo
 export TOKEDY_API_KEY
 ```
 
 ## Quickstart
 
-Send a request to Amazon Ergo. If your account uses another model, choose an ID from [the list below](#choose-a-model). Inference uses your trial credits or prepaid balance.
+This example sends a request to Amazon Ergo. To try another model, use an ID from [the table below](#choose-a-model). Inference uses your trial credits or prepaid balance.
 
 ```python
 from tokedy import Tokedy
@@ -30,7 +38,7 @@ print(resp.choices[0].message.content)
 
 ## Choose a model
 
-Pass the same ID to Python's `model` argument or the CLI's `--model` option.
+All Tokedy accounts currently share the same model catalog. Use the same model ID for Python's `model` argument and the CLI's `--model` option.
 
 | Model and pricing guide | Model ID | Input |
 | --- | --- | --- |
@@ -38,7 +46,7 @@ Pass the same ID to Python's `model` argument or the CLI's `--model` option.
 | [DeepSeek V4.1 Flash](https://tokedy.ai/models/deepseek-v4-1-flash) | `deepseek-v4.1-flash` | Text and images |
 | [GLM-5.3-Flash](https://tokedy.ai/models/glm-5-3-flash) | `glm-5.3-flash` | Text and images |
 
-[Compare current token prices](https://tokedy.ai/#pricing). To see which models your key can use, run this lookup without sending a prompt.
+[Compare current token prices](https://tokedy.ai/#pricing). To list the models Tokedy currently serves, run the following code. It uses your API key to authenticate without sending an inference prompt.
 
 ```python
 from tokedy import Tokedy

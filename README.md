@@ -1,44 +1,73 @@
 # Tokedy Python SDK
 
-Official Python library and command-line tool for Tokedy AI compute.
-
-[Tokedy™](https://tokedy.ai) serves language models through an OpenAI-compatible API. This package is a thin layer over the official [`openai`](https://pypi.org/project/openai/) library: it points the client at Tokedy, reads your Tokedy API key, and adds the `tokedy` command. Everything else works exactly like the OpenAI SDK.
-
-Website: https://tokedy.ai
+Use [Tokedy™](https://tokedy.ai) for private LLM inference from Python or the command line. The SDK wraps the official [OpenAI Python library](https://pypi.org/project/openai/), sets the Tokedy API endpoint and reads your `TOKEDY_API_KEY`.
 
 ## Install
 
+Install the SDK with Python 3.9 or newer.
+
 ```bash
-pip install tokedy
+python -m pip install tokedy
 ```
 
-Python 3.9 or newer.
+[Request access for your company](https://tokedy.ai/#request), then [create an API key](https://tokedy.ai/app/keys) once approved. Save the key securely when it's shown.
+
+If you haven't already set `TOKEDY_API_KEY`, run these commands in Bash or zsh. The prompt hides your key as you type and sets it for the current terminal session.
+
+```bash
+printf 'Tokedy API key: '
+read -r -s TOKEDY_API_KEY
+echo
+export TOKEDY_API_KEY
+```
 
 ## Quickstart
+
+This example sends a request to Amazon Ergo. To try another model, use an ID from [the table below](#choose-a-model). Inference uses your trial credits or prepaid balance.
 
 ```python
 from tokedy import Tokedy
 
 client = Tokedy()  # reads TOKEDY_API_KEY
 resp = client.chat.completions.create(
-    model="<model-id>",
+    model="amazon-ergo-1.0",
     messages=[{"role": "user", "content": "Hello"}],
 )
 print(resp.choices[0].message.content)
 ```
 
-Replace `<model-id>` with a model id from the [models list](https://tokedy.ai/docs).
+## Choose a model
+
+All Tokedy accounts currently share the same model catalog. Use the same model ID for Python's `model` argument and the CLI's `--model` option.
+
+| Model and pricing guide | Model ID | Input |
+| --- | --- | --- |
+| [Amazon Ergo](https://tokedy.ai/models/amazon-ergo) | `amazon-ergo-1.0` | Text |
+| [DeepSeek V4.1 Flash](https://tokedy.ai/models/deepseek-v4-1-flash) | `deepseek-v4.1-flash` | Text and images |
+| [GLM-5.3-Flash](https://tokedy.ai/models/glm-5-3-flash) | `glm-5.3-flash` | Text and images |
+
+[Compare current token prices](https://tokedy.ai/#pricing). To list the models Tokedy currently serves, run the following code. It uses your API key to authenticate without sending an inference prompt.
+
+```python
+from tokedy import Tokedy
+
+client = Tokedy()
+for model in client.models.list().data:
+    print(model.id)
+```
+
+See the [API quickstart](https://tokedy.ai/docs) for request parameters and the [Python SDK guide](https://tokedy.ai/developers) for setup help.
 
 ## Streaming
 
-Pass `stream=True` to get the answer as it is written:
+Pass `stream=True` to get the answer as it is written.
 
 ```python
 from tokedy import Tokedy
 
 client = Tokedy()
 stream = client.chat.completions.create(
-    model="<model-id>",
+    model="deepseek-v4.1-flash",
     messages=[{"role": "user", "content": "Write a haiku about tea."}],
     stream=True,
 )
@@ -50,7 +79,7 @@ print()
 
 ## Async
 
-`AsyncTokedy` has the same interface, with `await`:
+`AsyncTokedy` has the same interface, with `await`.
 
 ```python
 import asyncio
@@ -61,7 +90,7 @@ from tokedy import AsyncTokedy
 async def main():
     client = AsyncTokedy()
     resp = await client.chat.completions.create(
-        model="<model-id>",
+        model="glm-5.3-flash",
         messages=[{"role": "user", "content": "Hello"}],
     )
     print(resp.choices[0].message.content)
@@ -78,10 +107,10 @@ Installing the package adds a `tokedy` command.
 
 ```bash
 # One prompt; the answer streams to stdout
-tokedy chat "Say hello" --model <model-id>
+tokedy chat "Say hello" --model amazon-ergo-1.0
 
 # Interactive chat; type exit or press Ctrl+C to quit
-tokedy chat --model <model-id>
+tokedy chat --model deepseek-v4.1-flash
 
 tokedy --version
 ```
@@ -97,14 +126,6 @@ tokedy --version
 | `TOKEDY_MODEL` | Default model for the `tokedy` CLI | none |
 
 Arguments passed to `Tokedy(...)` win over environment variables. Every other argument (`timeout`, `max_retries`, `default_headers`, `http_client`, …) is passed to the OpenAI client unchanged.
-
-## Getting an API key
-
-Tokedy is available to approved companies. [Request access](https://tokedy.ai/#request), then once approved sign in and create a key under [API keys](https://tokedy.ai/app/keys). The key is shown once; store it as `TOKEDY_API_KEY`:
-
-```bash
-export TOKEDY_API_KEY="sk-ty-v1-..."
-```
 
 ## Support
 
